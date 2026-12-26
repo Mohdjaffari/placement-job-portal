@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "Placement.pk OCMS API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Versioned /api/v1 REST API collection using Laravel Sanctum bearer tokens."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "opportunity_id", "value": "1" },
+    { "key": "company_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Returns bearer token and hides password', () => {",
+              "  pm.expect(json.token).to.be.a('string').and.not.empty;",
+              "  pm.expect(json.token_type).to.eql('Bearer');",
+              "  pm.expect(json.user).to.not.have.property('password');",
+              "  pm.expect(json.user).to.not.have.property('remember_token');",
+              "});",
+              "pm.collectionVariables.set('token', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"candidate1@placement-demo.test\",\n  \"password\": \"Password123!\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "Opportunities - List (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Has paginated data array and meta', () => {",
+              "  pm.expect(json.data).to.be.an('array');",
+              "  pm.expect(json.meta).to.have.property('current_page');",
+              "});",
+              "if (json.data.length > 0) pm.collectionVariables.set('opportunity_id', json.data[0].id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/v1/opportunities"
+      }
+    },
+    {
+      "name": "Opportunities - Show (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has opportunity resource envelope', () => pm.expect(pm.response.json()).to.have.property('data'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}"
+      }
+    },
+    {
+      "name": "Opportunities - Create (201 Employer)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 (employer) or 403 (candidate)', () => pm.expect([201, 403]).to.include(pm.response.code));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_id\": {{company_id}},\n  \"title\": \"Backend Intern (API)\",\n  \"description\": \"Build Laravel Sanctum REST APIs.\",\n  \"employment_type\": \"internship\",\n  \"work_mode\": \"remote\",\n  \"city\": \"Lahore\",\n  \"status\": \"active\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/opportunities"
+      }
+    },
+    {
+      "name": "Candidate Profile - Get (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('No internal cv_path exposed', () => pm.expect(pm.response.json().data).to.not.have.property('cv_path'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/v1/candidate/profile"
+      }
+    },
+    {
+      "name": "Candidate Profile - Update (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"headline\": \"Full-Stack Laravel & Vue Intern\",\n  \"city\": \"Lahore\",\n  \"experience_years\": 1,\n  \"availability_status\": \"open\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/candidate/profile"
+      }
+    },
+    {
+      "name": "Applications - Apply (201 / 409 Duplicate)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201 (first) or 409 (duplicate)', () => pm.expect([201, 409]).to.include(pm.response.code));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cover_note\": \"Excited to apply via REST API v1.\"\n}"
+        },
+        "url": "{{base_url}}/api/v1/opportunities/{{opportunity_id}}/apply"
+      }
+    },
+    {
+      "name": "Applications - List (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns data array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/v1/applications"
+      }
+    },
+    {
+      "name": "Auth - Logout (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": "{{base_url}}/api/v1/auth/logout"
+      }
+    }
+  ]
+}
