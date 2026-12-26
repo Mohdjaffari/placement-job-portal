@@ -20,7 +20,10 @@ class OpportunityController extends Controller
     {
         $opportunities = Opportunity::query()
             ->active()
-            ->with(['company', 'skills'])
+            ->with([
+                'company:id,name,slug,city,is_verified',
+                'skills:id,name,slug',
+            ])
             ->latest('published_at')
             ->paginate(15);
 
@@ -31,7 +34,10 @@ class OpportunityController extends Controller
     {
         Gate::authorize('view', $opportunity);
 
-        return response()->json($opportunity->load(['company', 'skills']));
+        return response()->json($opportunity->load([
+            'company:id,name,slug,city,is_verified',
+            'skills:id,name,slug',
+        ]));
     }
 
     public function store(StoreOpportunityRequest $request): JsonResponse

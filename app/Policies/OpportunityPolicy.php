@@ -19,7 +19,7 @@ class OpportunityPolicy
 
     public function create(User $user): bool
     {
-        return $user->isEmployer();
+        return $user->isEmployer() && $user->companies()->exists();
     }
 
     public function update(User $user, Opportunity $opportunity): bool
@@ -31,8 +31,6 @@ class OpportunityPolicy
 
     public function delete(User $user, Opportunity $opportunity): bool
     {
-        $opportunity->loadMissing('company');
-
-        return $user->isAdmin() || ($user->isEmployer() && $opportunity->company->owner_user_id === $user->id);
+        return $this->update($user, $opportunity);
     }
 }

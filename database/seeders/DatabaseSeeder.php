@@ -24,44 +24,40 @@ class DatabaseSeeder extends Seeder
     {
         $password = Hash::make('Password123!');
 
-        User::create([
+        $admin = User::create([
             'name' => 'Demo Admin',
             'email' => 'admin@placement-demo.test',
             'password' => $password,
+        ]);
+        $admin->forceFill([
             'role' => UserRole::Admin,
             'is_active' => true,
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
         $employerA = User::create([
-            'name' => 'Ayesha Employer',
-            'email' => 'employer1@placement-demo.test',
-            'password' => $password,
-            'role' => UserRole::Employer,
-            'is_active' => true,
-            'email_verified_at' => now(),
+            'name' => 'Employer A',
+            'email' => 'empa@example.test',
+            'password' => 'Password123!',
         ]);
+        $employerA->forceFill(['role' => UserRole::Employer])->save();
 
         $employerB = User::create([
             'name' => 'Bilal Employer',
             'email' => 'employer2@placement-demo.test',
             'password' => $password,
-            'role' => UserRole::Employer,
-            'is_active' => true,
-            'email_verified_at' => now(),
         ]);
+        $employerB->forceFill(['role' => UserRole::Employer])->save();
 
         $candidate = User::create([
-            'name' => 'Sara Candidate',
-            'email' => 'candidate1@placement-demo.test',
-            'password' => $password,
-            'role' => UserRole::Candidate,
-            'is_active' => true,
-            'email_verified_at' => now(),
+            'name' => 'Candidate One',
+            'email' => 'cand@example.test',
+            'password' => 'Password123!',
         ]);
+        $candidate->forceFill(['role' => UserRole::Candidate])->save();
 
         $skillIds = collect(['PHP', 'Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS'])
-            ->map(fn (string $name) => Skill::create([
+            ->map(fn(string $name) => Skill::create([
                 'name' => $name,
                 'slug' => Str::slug($name),
                 'category' => 'Engineering',

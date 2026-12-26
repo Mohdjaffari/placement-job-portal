@@ -38,13 +38,14 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['nullable', 'string', 'in:candidate,employer'],
         ]);
-
-        $user = User::create([
+                $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => $validated['role'] ?? UserRole::Candidate->value,
         ]);
+        $user->role = UserRole::from($validated['role'] ?? UserRole::Candidate->value);
+        $user->is_active = true;
+        $user->save();
 
         event(new Registered($user));
 

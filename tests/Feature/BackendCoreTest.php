@@ -95,15 +95,15 @@ class BackendCoreTest extends TestCase
             'name' => 'Candidate One',
             'email' => 'cand@example.test',
             'password' => 'Password123!',
-            'role' => UserRole::Candidate,
         ]);
+        $candidate->forceFill(['role' => UserRole::Candidate])->save();
 
         $employer = User::create([
             'name' => 'Employer One',
             'email' => 'emp1@example.test',
             'password' => 'Password123!',
-            'role' => UserRole::Employer,
         ]);
+        $employer->forceFill(['role' => UserRole::Employer])->save();
 
         $skill = Skill::create([
             'name' => 'Laravel',
